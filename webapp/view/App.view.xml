@@ -1,0 +1,277 @@
+<mvc:View
+	controllerName="Display_Credit_Account_Data.controller.App"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core"
+	displayBlock="true"
+	xmlns="sap.m">
+	<App id="app">
+		<pages>
+			<Page id="dashboardPage" title="{i18n>title}" class="cockpitPage">
+				<headerContent>
+					<Button icon="sap-icon://refresh" tooltip="{i18n>refreshTooltip}" press=".onRefresh" />
+					<Button icon="sap-icon://excel-attachment" text="Export" press=".onExportCsv" />
+				</headerContent>
+				<content>
+					<IconTabBar id="mainTabs" class="cockpitTabs">
+						<items>
+							<IconTabFilter key="dashboard" icon="sap-icon://business-objects-experience" text="Dashboard">
+								<VBox class="cockpitSection">
+									<Title text="Credit Account Monitor" level="H2" />
+									<FlexBox wrap="Wrap" class="kpiGrid">
+										<GenericTile class="kpiTile" header="Total Accounts" press=".onShowAccounts">
+											<TileContent unit="Customers">
+												<NumericContent value="{ui>/kpis/totalAccounts}" icon="sap-icon://customer" />
+											</TileContent>
+										</GenericTile>
+										<GenericTile class="kpiTile" header="Blocked" press=".onShowExceptions">
+											<TileContent unit="Accounts">
+												<NumericContent value="{ui>/kpis/blockedAccounts}" icon="sap-icon://locked" valueColor="Critical" />
+											</TileContent>
+										</GenericTile>
+										<GenericTile class="kpiTile" header="Above 80% Utilization" press=".onApplyOver80">
+											<TileContent unit="Accounts">
+												<NumericContent value="{ui>/kpis/above80Utilization}" icon="sap-icon://activity-2" valueColor="Critical" />
+											</TileContent>
+										</GenericTile>
+										<GenericTile class="kpiTile" header="Overdue High Risk" press=".onShowExceptions">
+											<TileContent unit="Accounts">
+												<NumericContent value="{ui>/kpis/overdueHighRisk}" icon="sap-icon://alert" valueColor="Error" />
+											</TileContent>
+										</GenericTile>
+										<GenericTile class="kpiTile wideKpi" header="Outstanding Receivables">
+											<TileContent unit="Total">
+												<NumericContent value="{ui>/kpis/totalOutstanding}" icon="sap-icon://money-bills" />
+											</TileContent>
+										</GenericTile>
+									</FlexBox>
+
+									<HBox wrap="Wrap" class="dashboardBlocks">
+										<Panel headerText="Risk Class Distribution" class="dashboardPanel">
+											<List items="{ui>/riskDistribution}">
+												<CustomListItem>
+													<VBox class="chartBand">
+														<HBox justifyContent="SpaceBetween">
+															<Text text="{ui>label}" />
+															<ObjectNumber number="{ui>count}" unit="Accounts" />
+														</HBox>
+														<ProgressIndicator percentValue="{ui>share}" displayValue="{ui>share}%" state="{ui>state}" />
+													</VBox>
+												</CustomListItem>
+											</List>
+										</Panel>
+										<Panel headerText="Credit Exposure by Segment" class="dashboardPanel">
+											<List items="{ui>/segmentExposure}">
+												<CustomListItem>
+													<VBox class="chartBand">
+														<HBox justifyContent="SpaceBetween">
+															<Text text="{ui>label}" />
+															<ObjectNumber number="{ui>amountText}" />
+														</HBox>
+														<ProgressIndicator percentValue="{ui>share}" displayValue="{ui>share}%" state="Information" />
+													</VBox>
+												</CustomListItem>
+											</List>
+										</Panel>
+									</HBox>
+								</VBox>
+							</IconTabFilter>
+
+							<IconTabFilter key="accounts" icon="sap-icon://list" text="Customer List Report">
+								<VBox class="cockpitSection">
+									<Toolbar>
+										<Title text="Customer Credit List Report" level="H2" />
+										<ToolbarSpacer />
+										<Button text="Show >90% Utilization" icon="sap-icon://filter" press=".onApplyOver90" />
+										<Button text="Clear Filters" icon="sap-icon://clear-filter" press=".onClearFilters" />
+									</Toolbar>
+									<Panel headerText="Smart Filters" expandable="true" expanded="true" class="filterPanel">
+										<VBox>
+											<SearchField width="100%" placeholder="Search by BP number, customer name, city, or analyst" liveChange=".onSearch" search=".onSearch" value="{ui>/filters/search}" />
+											<HBox wrap="Wrap" class="filterRow">
+												<Select selectedKey="{ui>/filters/businessPartner}" change=".onFilterChange" width="16rem" items="{ui>/businessPartnerOptions}">
+													<core:Item key="{ui>key}" text="{ui>text}" />
+												</Select>
+												<Select selectedKey="{ui>/filters/segment}" change=".onFilterChange" width="13rem" items="{ui>/segmentOptions}">
+													<core:Item key="{ui>key}" text="{ui>text}" />
+												</Select>
+												<Select selectedKey="{ui>/filters/country}" change=".onFilterChange" width="12rem" items="{ui>/countryOptions}">
+													<core:Item key="{ui>key}" text="{ui>text}" />
+												</Select>
+												<Select selectedKey="{ui>/filters/risk}" change=".onFilterChange" width="12rem" items="{ui>/riskOptions}">
+													<core:Item key="{ui>key}" text="{ui>text}" />
+												</Select>
+												<Select selectedKey="{ui>/filters/blockReason}" change=".onFilterChange" width="14rem" items="{ui>/blockReasonOptions}">
+													<core:Item key="{ui>key}" text="{ui>text}" />
+												</Select>
+												<Select selectedKey="{ui>/filters/currency}" change=".onFilterChange" width="12rem" items="{ui>/currencyOptions}">
+													<core:Item key="{ui>key}" text="{ui>text}" />
+												</Select>
+											</HBox>
+										</VBox>
+									</Panel>
+
+									<Table id="creditAccountTable" inset="false" growing="true" growingScrollToLoad="true" noDataText="{i18n>noDataText}" items="{ui>/filteredAccounts}">
+										<columns>
+											<Column><Text text="Business Partner" /></Column>
+											<Column><Text text="Name" /></Column>
+											<Column minScreenWidth="Tablet" demandPopin="true"><Text text="Credit Segment" /></Column>
+											<Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="Limit" /></Column>
+											<Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="Exposure" /></Column>
+											<Column minScreenWidth="Tablet" demandPopin="true"><Text text="Utilization" /></Column>
+											<Column minScreenWidth="Desktop" demandPopin="true"><Text text="Risk" /></Column>
+											<Column minScreenWidth="Desktop" demandPopin="true"><Text text="Blocked" /></Column>
+										</columns>
+										<items>
+											<ColumnListItem type="Navigation" press=".onOpenDetail">
+												<cells>
+													<ObjectIdentifier title="{ui>BusinessPartner}" text="{ui>Customer}" />
+													<Text text="{ui>BusinessPartnerFullName}" />
+													<ObjectIdentifier title="{ui>CreditSegmentName}" text="{ui>CreditSegment}" />
+													<ObjectNumber number="{path: 'ui>CreditLimitAmount', formatter: '.formatAmount'}" unit="{ui>CreditSegmentCurrency}" />
+													<ObjectNumber number="{path: 'ui>DynamicCreditExposureAmount', formatter: '.formatAmount'}" unit="{ui>CreditSegmentCurrency}" />
+													<ProgressIndicator percentValue="{path: 'ui>DynamicCreditExposurePercent', formatter: '.formatPercentValue'}" displayValue="{path: 'ui>DynamicCreditExposurePercent', formatter: '.formatPercentText'}" state="{path: 'ui>DynamicCreditExposurePercent', formatter: '.formatUtilizationState'}" />
+													<ObjectStatus text="{ui>CreditRiskClassName}" state="{path: 'ui>CreditRiskClass', formatter: '.formatRiskState'}" />
+													<ObjectStatus text="{path: 'ui>CreditAccountIsBlocked', formatter: '.formatBlockedText'}" state="{path: 'ui>CreditAccountIsBlocked', formatter: '.formatBlockedState'}" />
+												</cells>
+											</ColumnListItem>
+										</items>
+									</Table>
+								</VBox>
+							</IconTabFilter>
+
+							<IconTabFilter key="exceptions" icon="sap-icon://alert" text="Action Required" count="{ui>/exceptionsCount}">
+								<VBox class="cockpitSection">
+									<Title text="Exception Worklist" level="H2" />
+									<List items="{ui>/exceptions}" noDataText="No accounts currently need action">
+										<ObjectListItem type="Navigation" press=".onOpenDetail" title="{ui>BusinessPartnerFullName}" number="{path: 'ui>DynamicCreditExposurePercent', formatter: '.formatPercentText'}" numberUnit="Utilized" intro="{ui>BusinessPartner}">
+											<attributes>
+												<ObjectAttribute text="{ui>exceptionReason}" />
+												<ObjectAttribute text="{path: 'ui>OldestOpnItemNrOfDaysInArrears', formatter: '.formatArrearsText'}" />
+												<ObjectAttribute text="{path: 'ui>TotalOutstandingAmtInSndrCrcy', formatter: '.formatOutstandingText'}" />
+											</attributes>
+											<firstStatus>
+												<ObjectStatus text="{ui>CreditRiskClassName}" state="{path: 'ui>CreditRiskClass', formatter: '.formatRiskState'}" />
+											</firstStatus>
+											<secondStatus>
+												<ObjectStatus text="{path: 'ui>CreditAccountIsBlocked', formatter: '.formatBlockedText'}" state="{path: 'ui>CreditAccountIsBlocked', formatter: '.formatBlockedState'}" />
+											</secondStatus>
+										</ObjectListItem>
+									</List>
+								</VBox>
+							</IconTabFilter>
+
+							<IconTabFilter key="analytics" icon="sap-icon://business-objects-mobile" text="Analytics">
+								<VBox class="cockpitSection">
+									<Title text="Credit Analytics" level="H2" />
+									<HBox wrap="Wrap" class="dashboardBlocks">
+										<Panel headerText="Top Overdue Customers" class="dashboardPanel">
+											<List items="{ui>/topOverdue}">
+												<ObjectListItem title="{ui>BusinessPartnerFullName}" number="{ui>OldestOpnItemNrOfDaysInArrears}" numberUnit="Days">
+													<attributes>
+														<ObjectAttribute text="{path: 'ui>TotalOutstandingAmtInSndrCrcy', formatter: '.formatOutstandingText'}" />
+													</attributes>
+												</ObjectListItem>
+											</List>
+										</Panel>
+										<Panel headerText="Utilization Bands" class="dashboardPanel">
+											<List items="{ui>/utilizationDistribution}">
+												<CustomListItem>
+													<VBox class="chartBand">
+														<HBox justifyContent="SpaceBetween">
+															<Text text="{ui>label}" />
+															<ObjectNumber number="{ui>count}" unit="Accounts" />
+														</HBox>
+														<ProgressIndicator percentValue="{ui>share}" displayValue="{ui>share}%" state="{ui>state}" />
+													</VBox>
+												</CustomListItem>
+											</List>
+										</Panel>
+									</HBox>
+								</VBox>
+							</IconTabFilter>
+						</items>
+					</IconTabBar>
+				</content>
+			</Page>
+
+			<Page id="detailPage" title="{ui>/selectedAccount/BusinessPartnerFullName}" showNavButton="true" navButtonPress=".onBackToDashboard" class="cockpitPage">
+				<headerContent>
+					<Button icon="sap-icon://accept" text="Approve Limit Increase" press=".onBusinessAction" />
+					<Button icon="sap-icon://locked" text="Block Account" press=".onBusinessAction" />
+					<Button icon="sap-icon://unlocked" text="Unblock Account" press=".onBusinessAction" />
+					<Button icon="sap-icon://request" text="Escalate" press=".onBusinessAction" />
+				</headerContent>
+				<content>
+					<ObjectHeader title="{ui>/selectedAccount/BusinessPartnerFullName}" intro="{ui>/selectedAccount/BusinessPartner}" number="{path: 'ui>/selectedAccount/DynamicCreditExposurePercent', formatter: '.formatPercentText'}" numberUnit="Utilized">
+						<attributes>
+							<ObjectAttribute title="Country" text="{ui>/selectedAccount/BusinessPartnerCountry}" />
+							<ObjectAttribute title="City" text="{ui>/selectedAccount/BusinessPartnerCityName}" />
+							<ObjectAttribute title="Customer" text="{ui>/selectedAccount/Customer}" />
+							<ObjectAttribute title="Credit Analyst" text="{ui>/selectedAccount/CreditCoordinatorName}" />
+						</attributes>
+						<statuses>
+							<ObjectStatus text="{ui>/selectedAccount/CreditRiskClassName}" state="{path: 'ui>/selectedAccount/CreditRiskClass', formatter: '.formatRiskState'}" />
+							<ObjectStatus text="{path: 'ui>/selectedAccount/CreditAccountIsBlocked', formatter: '.formatBlockedText'}" state="{path: 'ui>/selectedAccount/CreditAccountIsBlocked', formatter: '.formatBlockedState'}" />
+						</statuses>
+					</ObjectHeader>
+
+					<IconTabBar class="detailTabs">
+						<items>
+							<IconTabFilter text="Credit Detail" icon="sap-icon://credit-card">
+								<FlexBox wrap="Wrap" class="detailGrid">
+									<VBox class="detailPanel">
+										<Title text="General Information" level="H3" />
+										<ObjectAttribute title="Business Partner" text="{ui>/selectedAccount/BusinessPartner}" />
+										<ObjectAttribute title="Full Name" text="{ui>/selectedAccount/BusinessPartnerFullName}" />
+										<ObjectAttribute title="Country" text="{ui>/selectedAccount/BusinessPartnerCountry}" />
+										<ObjectAttribute title="City" text="{ui>/selectedAccount/BusinessPartnerCityName}" />
+										<ObjectAttribute title="Customer" text="{ui>/selectedAccount/Customer}" />
+										<ObjectAttribute title="Credit Analyst" text="{ui>/selectedAccount/CreditCoordinatorName}" />
+									</VBox>
+									<VBox class="detailPanel">
+										<Title text="Credit Limit" level="H3" />
+										<ObjectAttribute title="Credit Limit" text="{parts: [{path: 'ui>/selectedAccount/CreditLimitAmount'}, {path: 'ui>/selectedAccount/CreditSegmentCurrency'}], formatter: '.formatAmountWithUnit'}" />
+										<ObjectAttribute title="Effective Limit" text="{parts: [{path: 'ui>/selectedAccount/EffectiveTotalCreditLimitAmt'}, {path: 'ui>/selectedAccount/CreditSegmentCurrency'}], formatter: '.formatAmountWithUnit'}" />
+										<ObjectAttribute title="Temporary Increase" text="{parts: [{path: 'ui>/selectedAccount/TemporaryIncreasedCreditLmtAmt'}, {path: 'ui>/selectedAccount/CreditSegmentCurrency'}], formatter: '.formatAmountWithUnit'}" />
+										<ObjectAttribute title="Requested Increase" text="{parts: [{path: 'ui>/selectedAccount/CreditLimitRequestedAmount'}, {path: 'ui>/selectedAccount/CreditSegmentCurrency'}], formatter: '.formatAmountWithUnit'}" />
+										<ObjectAttribute title="Calculated Limit" text="{parts: [{path: 'ui>/selectedAccount/CreditLimitCalculatedAmount'}, {path: 'ui>/selectedAccount/CreditSegmentCurrency'}], formatter: '.formatAmountWithUnit'}" />
+									</VBox>
+									<VBox class="detailPanel">
+										<Title text="Risk Assessment" level="H3" />
+										<ObjectAttribute title="Credit Score" text="{ui>/selectedAccount/CreditWorthinessScoreValue}" />
+										<ObjectAttribute title="Calculated Score" text="{ui>/selectedAccount/CalcdCrdtWorthinessScoreValue}" />
+										<ObjectAttribute title="Risk Class" text="{ui>/selectedAccount/CreditRiskClassName}" />
+										<ObjectAttribute title="Calculated Risk Class" text="{ui>/selectedAccount/CalculatedCreditRiskClassName}" />
+										<ObjectAttribute title="Credit Check Rule" text="{ui>/selectedAccount/CreditCheckRuleName}" />
+										<ObjectAttribute title="Score Valid To" text="{path: 'ui>/selectedAccount/CrdtWrthnssScoreValdtyEndDate', formatter: '.formatDate'}" />
+									</VBox>
+									<VBox class="detailPanel">
+										<Title text="Exposure" level="H3" />
+										<ProgressIndicator percentValue="{path: 'ui>/selectedAccount/DynamicCreditExposurePercent', formatter: '.formatPercentValue'}" displayValue="{path: 'ui>/selectedAccount/DynamicCreditExposurePercent', formatter: '.formatPercentText'}" state="{path: 'ui>/selectedAccount/DynamicCreditExposurePercent', formatter: '.formatUtilizationState'}" />
+										<ObjectAttribute title="Dynamic Exposure" text="{parts: [{path: 'ui>/selectedAccount/DynamicCreditExposureAmount'}, {path: 'ui>/selectedAccount/CreditSegmentCurrency'}], formatter: '.formatAmountWithUnit'}" />
+										<ObjectAttribute title="Static Exposure" text="{parts: [{path: 'ui>/selectedAccount/StaticCreditExposureAmount'}, {path: 'ui>/selectedAccount/CreditSegmentCurrency'}], formatter: '.formatAmountWithUnit'}" />
+									</VBox>
+									<VBox class="detailPanel">
+										<Title text="Payment Behavior" level="H3" />
+										<ObjectAttribute title="Last Payment Date" text="{path: 'ui>/selectedAccount/LastPaymentDate', formatter: '.formatDate'}" />
+										<ObjectAttribute title="Last Payment Amount" text="{parts: [{path: 'ui>/selectedAccount/LastPaymentItemAmount'}, {path: 'ui>/selectedAccount/LastPaymentCurrency'}], formatter: '.formatAmountWithUnit'}" />
+										<ObjectAttribute title="Oldest Open Item" text="{ui>/selectedAccount/OldestOpenItem}" />
+										<ObjectAttribute title="Days in Arrears" text="{ui>/selectedAccount/OldestOpnItemNrOfDaysInArrears}" />
+										<ObjectAttribute title="Maximum Dunning Level" text="{ui>/selectedAccount/MaximumDunningLevel}" />
+										<ObjectAttribute title="DSO" text="{ui>/selectedAccount/DaysSalesOutstanding}" />
+									</VBox>
+									<VBox class="detailPanel">
+										<Title text="Blocking Status" level="H3" />
+										<ObjectStatus text="{path: 'ui>/selectedAccount/CreditAccountIsBlocked', formatter: '.formatBlockedText'}" state="{path: 'ui>/selectedAccount/CreditAccountIsBlocked', formatter: '.formatBlockedState'}" />
+										<ObjectAttribute title="Block Reason" text="{ui>/selectedAccount/CrdtAcctBlockReasonDescription}" />
+										<ObjectAttribute title="Resubmission Date" text="{path: 'ui>/selectedAccount/CreditAccountResubmissionDate', formatter: '.formatDate'}" />
+									</VBox>
+								</FlexBox>
+							</IconTabFilter>
+						</items>
+					</IconTabBar>
+				</content>
+			</Page>
+		</pages>
+	</App>
+</mvc:View>
